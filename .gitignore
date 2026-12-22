@@ -1,0 +1,7 @@
+*.keystore
+build/
+*.apk
+*.idsig
+disabled-packages.txt*
+garage.env
+.DS_Store

@@ -1,0 +1,29 @@
+<!doctype html><style>*{margin:0}html{background:transparent}canvas{display:block}</style><canvas id="c" width="1920" height="1080"></canvas><script src="gate3d.js"></script><script>
+const g=c.getContext('webgl',{alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true});
+const F=`precision highp float;uniform vec3 E,U,V,W;uniform vec3 C;
+float seg(vec2 p,vec2 a,vec2 b){p-=a;b-=a;return length(p-b*clamp(dot(p,b)/dot(b,b),0.,1.));}
+float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
+float line(vec2 p){float x=abs(p.x);float a=min(seg(vec2(x,p.y),vec2(1.5,-1.25),vec2(1.5,1.25)),seg(p,vec2(0,-1.25),vec2(0,1.25)));return smin(a,seg(p,vec2(-1.34,0),vec2(1.34,0)),.13);}
+float map(vec3 p){float l=line(p.xy);vec2 q=vec2(l-.115,abs(p.z)-.05);float slab=length(max(q+.0,0.))+min(max(q.x,q.y),0.)-.085;
+ float groove=length(vec2(l,(p.z-.17)))-.125;float h=max(.035-abs(slab+groove),0.)/.035;return max(slab,-groove)+h*h*.035*.25;}
+vec3 nor(vec3 p){vec2 e=vec2(.0012,0);return normalize(vec3(map(p+e.xyy)-map(p-e.xyy),map(p+e.yxy)-map(p-e.yxy),map(p+e.yyx)-map(p-e.yyx)));}
+float box(vec3 r,vec3 d,float a,float b){return smoothstep(a,b,dot(r,normalize(d)));}
+vec3 env(vec3 r){vec3 c=vec3(.03,.10,.11);c+=vec3(1.)*box(r,vec3(-.5,.75,.75),.90,.97)*1.3;c+=vec3(.55,.95,.9)*box(r,vec3(.9,.3,.5),.84,.98)*.8;c+=vec3(.10,.75,.68)*box(r,vec3(-.9,-.2,.25),.6,1.)*.7;c+=vec3(.5,.8,.85)*smoothstep(.1,.0,abs(r.z-.38))*.35;return c;}
+vec4 shade(vec2 px){vec3 d=normalize(W+U*(px.x-C.x)/C.z+V*(C.y-px.y)/C.z);float t=2.;bool hit=false;
+ for(int i=0;i<150;i++){float h=map(E+d*t);if(h<.0006){hit=true;break;}t+=h*.8;if(t>14.)break;}
+ if(!hit)return vec4(0);
+ vec3 p=E+d*t,n=nor(p);float ndv=max(dot(n,-d),0.);float fr=.04+.96*pow(1.-ndv,4.);
+ vec3 rf=env(reflect(d,n))*(fr*1.25+.16);
+ vec3 rd=refract(d,n,1./1.42);float s=.02;for(int i=0;i<70;i++){float h=-map(p+rd*s);if(h<.0008&&s>.03)break;s+=max(h*.85,.003);}
+ vec3 q=p+rd*s,m=nor(q);float in_=pow(1.-abs(dot(m,rd)),2.5);
+ vec3 inner=env(refract(rd,-m,1.42)+reflect(rd,-m)*.6)*(.16+.8*in_);
+ float th=1.-exp(-s*2.6);vec3 body=vec3(.05,.62,.57)*th*.30;
+ vec3 col=rf+inner*vec3(.6,1.,.95)+body;
+ float a=clamp(.10+th*.16+fr*.55+max(max(rf.r,rf.g),rf.b)*.8+in_*.18,0.,1.);
+ return vec4(min(col,vec3(a)),a);}
+void main(){vec2 f=vec2(gl_FragCoord.x,1080.-gl_FragCoord.y);vec4 o=vec4(0);for(int i=0;i<3;i++)for(int j=0;j<3;j++)o+=shade(f+(vec2(i,j)-1.)/3.);gl_FragColor=o/9.;}`;
+const sh=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);if(!g.getShaderParameter(x,35713))document.title=g.getShaderInfoLog(x),console.log(document.title);return x};
+const p=g.createProgram();g.attachShader(p,sh(35633,'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'));g.attachShader(p,sh(35632,F));g.linkProgram(p);g.useProgram(p);
+g.bindBuffer(34962,g.createBuffer());g.bufferData(34962,new Float32Array([-1,-1,3,-1,-1,3]),35044);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,5126,false,0,0);
+const b=basis(CAM),u=(n,v)=>g.uniform3f(g.getUniformLocation(p,n),...v);u('E',CAM.e);u('U',b.u);u('V',b.v);u('W',b.w);u('C',[CAM.cx,CAM.cy,CAM.f]);g.drawArrays(4,0,3);
+</script>
