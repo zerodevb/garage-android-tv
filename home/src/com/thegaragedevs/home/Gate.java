@@ -14,7 +14,7 @@ final class Gate extends View {
     private static final float F = 1350, CX = 1375, CY = 322;
     private final double[] w = new double[3], u = new double[3], v = new double[3];
     private final Paint pic = new Paint(Paint.FILTER_BITMAP_FLAG);
-    private final Bitmap bead, beam;
+    private Bitmap bead, beam, softBead, softBeam;   // soft: for the blurred picture behind a menu, which is drawn without the graphics chip
     private Bitmap glass;
     private float[] at = NEUTRAL, goal = NEUTRAL;
     private ValueAnimator anim;
@@ -44,6 +44,10 @@ final class Gate extends View {
         b.drawCircle(m, m, r * 2.2f, p);
         p.setShader(new RadialGradient(m - r * .24f, m - r * .44f, r * 1.7f, new int[]{0xffffffff, 0xffe9fffb, 0xff8df3e4, 0xff2fb8a8}, new float[]{.12f, .34f, .7f, 1}, Shader.TileMode.CLAMP));
         b.drawCircle(m, m, r, p);
+        // Fixed in graphics memory: as ordinary bitmaps the TV scrambled them while a small video window was showing.
+        softBead = bead; softBeam = beam;
+        bead = bead.copy(Bitmap.Config.HARDWARE, false);
+        beam = beam.copy(Bitmap.Config.HARDWARE, false);
     }
     private float[] project(double x, double y, double z) {
         double a = x - EYE[0], b = y - EYE[1], c = z - EYE[2], d = a * w[0] + b * w[1] + c * w[2];
@@ -73,6 +77,7 @@ final class Gate extends View {
 
     /** A ready-made strip of light, stretched between two points: far cheaper for the GPU than soft lines. */
     private void beam(Canvas c, float[] a, float[] b, boolean start) {
+        Bitmap beam = c.isHardwareAccelerated() ? this.beam : softBeam;
         float len = (float) Math.hypot(b[0] - a[0], b[1] - a[1]), h = beam.getHeight() / 2f;
         if (len < 1) return;
         c.save();
@@ -93,6 +98,6 @@ final class Gate extends View {
         float[] n = project(0, 0, .08), m = project(at[0], 0, .08), e = project(at[0], at[1], .08), b = project(at[0], at[1], .16);
         beam(c, n, m, true);
         beam(c, m, e, true);   // its cap rounds off the corner
-        c.save(); c.translate(b[0], b[1]); c.scale(b[2], b[2]); c.drawBitmap(bead, -bead.getWidth() / 2f, -bead.getHeight() / 2f, pic); c.restore();
+        c.save(); c.translate(b[0], b[1]); c.scale(b[2], b[2]); c.drawBitmap(c.isHardwareAccelerated() ? bead : softBead, -bead.getWidth() / 2f, -bead.getHeight() / 2f, pic); c.restore();
     }
 }

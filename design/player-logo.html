@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8">
+<!-- Garage Player's logo: a play sign bent from the same glass tube as the gear gate, with the light at its tip. ?icon draws the square one. -->
+<style>
+@font-face{font-family:R;src:local("Roboto Light"),url(assets/Roboto-Light.ttf);font-weight:300}@font-face{font-family:R;src:url(assets/Roboto-Medium.ttf);font-weight:700}
+*{margin:0}body{width:640px;height:360px;overflow:hidden;font-family:R,Roboto;position:relative;background:radial-gradient(420px 330px at 20% 30%,#1c7a70,transparent 75%),radial-gradient(420px 320px at 105% 110%,#1c5257,transparent 72%),#0b1a1c}
+svg{position:absolute;left:34px;top:62px;width:236px;height:236px}
+p{position:absolute;left:276px;top:112px;font-size:68px;font-weight:300;letter-spacing:-2px;color:#f2f7f6;line-height:66px}p b{font-weight:700}
+.icon body,body.icon{width:512px;height:512px}body.icon svg{left:46px;top:46px;width:420px;height:420px}body.icon p{display:none}
+</style><body><svg viewBox="0 0 200 200"><defs>
+<linearGradient id="t" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#e9fffb" stop-opacity=".62"/><stop offset=".45" stop-color="#8fe0d6" stop-opacity=".3"/><stop offset="1" stop-color="#2f8f87" stop-opacity=".5"/></linearGradient>
+<linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/></linearGradient>
+<linearGradient id="l" gradientUnits="userSpaceOnUse" x1="70" y1="50" x2="160" y2="100"><stop offset="0" stop-color="#5ff0de" stop-opacity="0"/><stop offset="1" stop-color="#8dfff0"/></linearGradient>
+<radialGradient id="g"><stop offset="0" stop-color="#7dfbea" stop-opacity=".85"/><stop offset=".35" stop-color="#3fe0cc" stop-opacity=".35"/><stop offset="1" stop-color="#3fe0cc" stop-opacity="0"/></radialGradient>
+<radialGradient id="b" cx=".4" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#d5fffa"/><stop offset="1" stop-color="#6df0df"/></radialGradient>
+<filter id="s" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter><filter id="f"><feGaussianBlur stdDeviation="1.1"/></filter><filter id="f3"><feGaussianBlur stdDeviation="2.4"/></filter>
+<mask id="rim"><rect width="200" height="200" fill="#000"/><path d="M52 40V160L156 100Z" fill="none" stroke="#fff" stroke-width="31" stroke-linejoin="round"/><path d="M52 40V160L156 100Z" fill="none" stroke="#000" stroke-width="27.5" stroke-linejoin="round"/></mask></defs>
+<path d="M52 40V160L156 100Z" fill="none" stroke="#021012" stroke-opacity=".6" stroke-width="31" stroke-linejoin="round" transform="translate(5 12)" filter="url(#s)"/>
+<path d="M52 40V160L156 100Z" fill="none" stroke="#0a2c2e" stroke-opacity=".55" stroke-width="31" stroke-linejoin="round"/>
+<path d="M52 40V160L156 100Z" fill="none" stroke="url(#t)" stroke-width="31" stroke-linejoin="round"/>
+<path d="M52 40L156 100" fill="none" stroke="url(#l)" stroke-width="12" stroke-linecap="round" filter="url(#f3)"/>
+<rect width="200" height="200" fill="url(#h)" mask="url(#rim)" opacity=".85"/>
+<g fill="none" stroke="#fff" stroke-linecap="round" filter="url(#f)"><path d="M45 44V154" stroke-width="4.5" stroke-opacity=".75"/><path d="M58 37L140 84" stroke-width="4" stroke-opacity=".6"/><path d="M60 151L140 105" stroke-width="3" stroke-opacity=".35"/></g>
+<circle cx="156" cy="100" r="44" fill="url(#g)"/><circle cx="156" cy="100" r="12.5" fill="url(#b)"/></svg><p><b>garage</b><br>player</p>
+<script>if(location.search=='?icon')document.body.className='icon'</script></body>

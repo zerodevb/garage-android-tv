@@ -54,6 +54,26 @@ final class Programs {
         for (Object[] f : found) { Item x = (Item) f[1]; if (seen.add(x.title + x.line) && out.size() < 15) out.add(x); }
         return out;
     }
+    /** The favourite channels Garage Player puts on the home screen. */
+    static List<Item> favourites(Context c, Apps apps) {
+        String pkg = "com.thegaragedevs.player";
+        List<Item> out = new ArrayList<>();
+        if (!allowed(c) || apps.locked(pkg)) return out;
+        try (Cursor q = c.getContentResolver().query(TvContract.PreviewPrograms.CONTENT_URI, null, null, null, null)) {
+            while (q != null && q.moveToNext()) {
+                if (!pkg.equals(str(q, "package_name")) || str(q, "title") == null) continue;
+                Intent go = safe(c, String.valueOf(str(q, "intent_uri")), pkg);
+                if (go == null) continue;
+                Item x = new Item();
+                x.title = x.label = str(q, "title");
+                x.line = "Live in Garage Player";
+                x.logo = str(q, "poster_art_uri");
+                x.open = () -> apps.start(go);
+                out.add(x);
+            }
+        } catch (Exception e) { Log.w("GarageHome", "favourites", e); }
+        return out;
+    }
     /** Another app wrote this link: it may open that app and nothing else. */
     private static Intent safe(Context c, String link, String pkg) {
         try {

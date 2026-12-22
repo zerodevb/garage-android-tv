@@ -98,7 +98,12 @@ final class Strip extends View {
         c.drawBitmap(a.art != null ? a.art : Glass.blank(), x - pad, y - pad, pic);
         if (a.art == null) {
             int in = Ui.px(26);
-            if (a.icon != null) { a.icon.setBounds((int) x + in, (int) y + in, (int) x + in + Ui.px(40), (int) y + in + Ui.px(40)); a.icon.draw(c); }
+            if (a.icon != null) { 
+                int iw = Ui.px(40), ih = iw;
+                if (a.logo != null) { float k = Math.min(Ui.px(150) / (float) a.icon.getIntrinsicWidth(), Ui.px(64) / (float) a.icon.getIntrinsicHeight()); iw = Math.round(a.icon.getIntrinsicWidth() * k); ih = Math.round(a.icon.getIntrinsicHeight() * k); }
+                a.icon.setBounds((int) x + in, (int) y + in, (int) x + in + iw, (int) y + in + ih);
+                a.icon.draw(c);
+            }
             if (a.number != null) c.drawText(a.number, x + in, y + Ui.px(56), small);
             if (a.label != null) {
                 if (a.fitted == null) a.fitted = TextUtils.ellipsize(a.label, text, w - 2 * in, TextUtils.TruncateAt.END);

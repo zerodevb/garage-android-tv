@@ -143,8 +143,8 @@ public final class MainActivity extends Activity {
         rowsBox = new FrameLayout(this);
         rowsBox.setClipChildren(false);
         scene.setClipChildren(false);
-        Ui.place(scene, rowsBox, Ui.MATCH, 4 * ROW, tl, 0, ROWS_TOP);
-        for (String n : new String[]{"Your apps", "Continue watching", "TV and inputs", "Today"}) {
+        Ui.place(scene, rowsBox, Ui.MATCH, 5 * ROW, tl, 0, ROWS_TOP);
+        for (String n : new String[]{"Your apps", "Continue watching", "Your channels", "TV and inputs", "Today"}) {
             Strip s = new Strip(this, false, apps);
             TextView t = Ui.text(this, n, 28, Ui.MEDIUM, Ui.SOFT);
             rowsBox.addView(s, new FrameLayout.LayoutParams(Ui.MATCH, Ui.px(Strip.H + 2 * Strip.TOP)));
@@ -307,7 +307,7 @@ public final class MainActivity extends Activity {
     // ---------- apps ----------
     private void open(Apps.App a) {
         Runnable go = () -> { prefs.edit().putString("last", a.id).apply(); if (!apps.open(a.id)) say(a.name + " didn't open"); };
-        if (apps.locked(a.id)) pin.ask("To open " + a.name, go); else go.run();
+        if (apps.locked(a.id)) ask("To open " + a.name, go); else go.run();
     }
     private void loadApps() { work.execute(() -> { long t0 = android.os.SystemClock.uptimeMillis(); List<Apps.App> l = apps.load(); Log.i("GarageHome", "apps in " + (android.os.SystemClock.uptimeMillis() - t0) + " ms"); ui.post(() -> { appList = l; showApps(); }); }); }
     private void showApps() {
@@ -331,7 +331,7 @@ public final class MainActivity extends Activity {
         l.add(new Panel.Line(Ui.drawable(this, "lock"), apps.locked(a.id) ? "Unlock" : "Lock with PIN", null, () -> {
             boolean lock = !apps.locked(a.id);
             panelOff();
-            pin.ask(lock ? "Locks " + a.name + " in Garage Home" : "To unlock " + a.name, () -> { apps.setLocked(a.id, lock); strip().invalidate(); loadWatching(); });
+            ask(lock ? "Locks " + a.name + " in Garage Home" : "To unlock " + a.name, () -> { apps.setLocked(a.id, lock); strip().invalidate(); loadWatching(); });
         }));
         l.add(new Panel.Line(Ui.drawable(this, "info"), "App info", null, () -> { panelOff(); apps.info(a.id); }));
         panel.lines = l;
@@ -353,18 +353,35 @@ public final class MainActivity extends Activity {
     }
 
     // ---------- rows ----------
+    /** Rows come and go with their contents; the one you are on stays the one you are on. */
+    private void fill(Row r, List<Item> l) {
+        Row at = rows.get(row);
+        r.strip.set(l);
+        int n = 0;
+        for (Row x : all) { if (x == at) break; if (!x.strip.items.isEmpty() || x == all.get(0)) n++; }
+        row = at.strip.items.isEmpty() && at != all.get(0) ? 0 : n;
+        arrange(false);
+    }
     private void loadWatching() {
         work.execute(() -> {
+            List<Item> mine = Programs.favourites(this, apps);
+            ui.post(() -> {
+                Map<String, android.graphics.drawable.Drawable> had = new HashMap<>();
+                for (Item x : all.get(2).strip.items) had.put(x.logo, x.icon);
+                for (Item x : mine) x.icon = had.get(x.logo);
+                fill(all.get(2), mine);
+                for (Item x : mine) if (x.icon == null && x.logo != null) pictures.execute(() -> {
+                    try { Bitmap b = Programs.picture(this, x.logo, 220, 88); ui.post(() -> { x.icon = new android.graphics.drawable.BitmapDrawable(getResources(), b); all.get(2).strip.invalidate(); }); }
+                    catch (Exception | OutOfMemoryError e) { Log.w("GarageHome", "logo: " + e.getClass().getSimpleName()); }
+                });
+            });
             List<Item> l = Programs.watching(this, apps);
             ui.post(() -> {
                 Strip s = all.get(1).strip;
                 Map<String, Bitmap> had = new HashMap<>();
                 for (Item x : s.items) if (x.art != null) had.put(x.picture, x.art);
                 for (Item x : l) x.art = had.get(x.picture);
-                Row at = rows.get(row);
-                s.set(l);
-                row = l.isEmpty() && at == all.get(1) ? 0 : Math.max(0, at == all.get(1) ? 1 : at == all.get(0) ? 0 : all.indexOf(at) - (l.isEmpty() ? 1 : 0));
-                arrange(false);
+                fill(all.get(1), l);
                 for (Item x : l) if (x.art == null && x.picture != null) pictures.execute(() -> {
                     try {
                         Bitmap b = Glass.picture(Programs.picture(this, x.picture, Strip.W, Strip.H), Strip.W, Strip.H, 22);
@@ -386,7 +403,7 @@ public final class MainActivity extends Activity {
             l.add(card("guide", "TV guide", "Opens the Sony programme guide", () -> apps.action("com.sony.dtv.intent.action.GUIDE")));
             l.addAll(found);
             l.add(card("source", "All inputs", "The Sony input list", () -> apps.start(new Intent().setClassName(Programs.TV, Programs.TV + ".inputselect.InputSelectionActivity"))));
-            ui.post(() -> { all.get(2).strip.set(l); arrange(false); });
+            ui.post(() -> { all.get(3).strip.set(l); arrange(false); });
         });
     }
     private void loadChannels() {
@@ -419,7 +436,7 @@ public final class MainActivity extends Activity {
             x.label = "Exchange rate";
             l.add(x);
         } catch (Exception e) { Log.w("GarageHome", "rates", e); }
-        all.get(3).strip.set(l);
+        all.get(4).strip.set(l);
         arrange(false);
     }
     private interface Get<T> { T get() throws Exception; }
@@ -475,6 +492,7 @@ public final class MainActivity extends Activity {
         for (int a : new int[]{KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP})
             getWindow().getDecorView().dispatchKeyEvent(new KeyEvent(t, t, a, KeyEvent.KEYCODE_SEARCH, 0, 0, -1, 0, 0x200 /* tracking */));
     }
+    private void ask(String why, Runnable then) { pin.frost = Frost.snap(scene); pin.ask(why, then); }
     private void panelOn() { panel.show(scene); veil.animate().alpha(.35f).setDuration(Ui.ms(200)); }
     private void panelOff() { panel.hide(); veil.animate().alpha(0).setDuration(Ui.ms(160)); }
     private void say(String s) { Toast.makeText(this, s, Toast.LENGTH_SHORT).show(); }

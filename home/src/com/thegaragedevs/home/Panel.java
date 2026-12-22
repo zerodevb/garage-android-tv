@@ -32,14 +32,7 @@ final class Panel extends View {
     Panel(Context c) { super(c); setVisibility(GONE); }
 
     void show(View behind) {
-        int k = 8;
-        Bitmap b = Bitmap.createBitmap(behind.getWidth() / k, behind.getHeight() / k, Bitmap.Config.ARGB_8888);
-        Canvas c = new Canvas(b);
-        c.scale(1f / k, 1f / k);
-        behind.draw(c);
-        Glass.blur(b, 4);
-        frost = b;
-       
+        frost = Frost.snap(behind);
         sel = 0;
         open = true;
         setVisibility(VISIBLE);
@@ -60,18 +53,7 @@ final class Panel extends View {
 
     @Override protected void onDraw(Canvas c) {
         float w = Ui.px(W), h = Ui.px(H), r = Ui.px(48);
-        if (frost != null) {
-            BitmapShader s = new BitmapShader(frost, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
-            Matrix m = new Matrix();
-            m.setScale(8, 8);
-            m.postTranslate(-getLeft(), -getTop());
-            s.setLocalMatrix(m);
-            p.setShader(s);
-            p.setFilterBitmap(true);
-            c.drawRoundRect(0, 0, w, h, r, r, p);
-            p.setShader(null);
-        }
-        Glass.fill(c, 0, 0, w, h, r, 0xbd2a4d51, 0xb81c3d41, 0xb3153034, 190);
+        if (frost != null) Frost.paint(c, frost, getLeft(), getTop(), 0, 0, w, h, r, Ui.scale);
         text(c, title, title.length() > 6 ? 56 : 88, Ui.LIGHT, Ui.CHALK, 60, title.length() > 6 ? 116 : 122, 520, Paint.Align.LEFT);
         text(c, sub, 28, Ui.REGULAR, Ui.SOFT, 60, title.length() > 6 ? 166 : 174, 520, Paint.Align.LEFT);
         float y = 220;
@@ -87,7 +69,7 @@ final class Panel extends View {
         for (int i = 0; i < lines.size(); i++, y += 84) {
             Line l = lines.get(i);
             boolean on = i == sel;
-            if (on) { p.setShader(new LinearGradient(0, Ui.px(y), 0, Ui.px(y + 80), 0xffffffff, 0xffdfe9e8, Shader.TileMode.CLAMP));
+            if (on) { p.setShader(new LinearGradient(0, Ui.px(y), 0, Ui.px(y + 80), 0xf5ffffff, 0xebffffff, Shader.TileMode.CLAMP));
                 c.drawRoundRect(Ui.px(32), Ui.px(y), Ui.px(W - 32), Ui.px(y + 80), Ui.px(40), Ui.px(40), p); p.setShader(null); }
             int ink = on ? Ui.NIGHT : Ui.CHALK;
             l.icon.setTint(ink);
@@ -95,7 +77,7 @@ final class Panel extends View {
             l.icon.draw(c);
             text(c, l.label, 30, Ui.REGULAR, ink, 122, y + 51, 300, Paint.Align.LEFT);
             String v = l.value == null ? null : l.value.get();
-            if (v != null) text(c, v, 28, Ui.REGULAR, on ? 0xff35555a : Ui.SOFT, W - 60, y + 50, 240, Paint.Align.RIGHT);
+            if (v != null) text(c, v, 28, Ui.REGULAR, on ? 0xff454d50 : Ui.SOFT, W - 60, y + 50, 240, Paint.Align.RIGHT);
         }
     }
     private void text(Canvas c, String s, float size, Typeface f, int color, float x, float y, float max, Paint.Align a) {

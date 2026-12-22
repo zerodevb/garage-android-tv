@@ -70,12 +70,11 @@ final class Pin extends View {
         } catch (Exception e) { throw new IllegalStateException(e); }
     }
 
+    Bitmap frost;   // the blurred home screen, set before asking
     @Override protected void onDraw(Canvas c) {
-        c.drawColor(0xb8081416);
+        c.drawColor(0x8c0a0e10);
         float w = Ui.px(620), h = Ui.px(820), l = (getWidth() - w) / 2, t = (getHeight() - h) / 2, m = l + w / 2;
-        p.setShader(null); p.setColor(0xff17363a);
-        c.drawRoundRect(l, t, l + w, t + h, Ui.px(48), Ui.px(48), p);
-        Glass.fill(c, l, t, l + w, t + h, Ui.px(48), 0x2bffffff, 0x0fffffff, 0x17ffffff, 190);
+        if (frost != null) Frost.paint(c, frost, 0, 0, l, t, l + w, t + h, Ui.px(48), Ui.scale);
         p.setTextAlign(Paint.Align.CENTER);
         label(c, title, 48, Ui.MEDIUM, Ui.CHALK, m, t + Ui.px(100));
         label(c, note, 28, Ui.REGULAR, Ui.SOFT, m, t + Ui.px(150));
