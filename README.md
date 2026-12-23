@@ -1,6 +1,6 @@
 # Garage Home and Garage Player for Android TV
 
-A native home screen and an IPTV player for Android TV, made for and tested on one TV: a Sony BRAVIA (ATV3, Android 9, 2 GB RAM). Other Android TVs may work, but the TV guide, inputs, picture settings and sleep timer open Sony's own apps. It needs no root and no Vetro.
+A native home screen and an IPTV player for Android TV, made for and tested on two Sony BRAVIA TVs (ATV3, Android 9, 2 GB RAM). Other Android TVs may work, but the TV guide, inputs, picture settings and sleep timer open Sony's own apps. It needs no root and no Vetro.
 
 ![Garage Home on a Sony BRAVIA](docs/garage-home-android-tv.jpg)
 
@@ -33,6 +33,8 @@ Needs macOS, Node 18+, JDK 17, and the Android command-line tools with `platform
 2. `cp garage.env.example garage.env` and set `SONY_TV=<tv-ip>:5555`.
 3. `./build-home.sh` for Garage Home and `./build-player.sh` for Garage Player. Accept the debugging prompt on the TV. `--no-install` only builds.
 
+For another TV, put its address in front of any script: `SONY_TV=<tv-ip>:5555 ./build-home.sh`.
+
 The first build creates `garage-tv.keystore`. Keep it, because updates need the same key, and never commit it.
 
 The script gives Garage Home two permissions: reading TV listings (Continue watching, channels) and notification access, used only to count them. Weather, news, holidays (Albania) and rates come from public services; the weather location comes from the TV's IP address unless you choose a city.
@@ -49,7 +51,7 @@ To undo it, use the same command with `pm enable com.google.android.tvlauncher`,
 
 ## Debloat (Sony only)
 
-`./debloat.sh` lists what it would turn off, `--apply` does it and `--restore` turns everything back on. Nothing is uninstalled.
+`./debloat.sh` lists what it would turn off, `--apply` does it and `--restore` turns everything back on. Nothing is uninstalled, and each TV gets its own undo list.
 
 Turn USB debugging off when you are done.
 

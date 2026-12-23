@@ -2,8 +2,9 @@
 # Builds Garage Player for Android TV (player/), then installs and opens it. --no-install only builds.
 set -e
 HERE="${0:A:h}"; APP="$HERE/player"; OUT="$APP/build"
+WANT=$SONY_TV   # SONY_TV=<ip>:5555 in front of the command picks another TV
 for f in "$HERE/../garage.env" "$HERE/garage.env"; do [ -f "$f" ] && source "$f"; done
-TV=$SONY_TV   # your TV, as ip:5555, from garage.env
+TV=${WANT:-$SONY_TV}   # your TV, as ip:5555, from garage.env
 SDK=${ANDROID_HOME:-/opt/homebrew/share/android-commandlinetools}
 export JAVA_HOME=${JAVA_HOME:-/opt/homebrew/opt/openjdk@17}; export PATH="$JAVA_HOME/bin:$PATH"
 BT="$SDK/build-tools/36.0.0"; JAR="$SDK/platforms/android-36/android.jar"

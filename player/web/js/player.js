@@ -84,5 +84,6 @@ var GP = window.GP || {};
     see.observe(id('sheet'), {attributes: true, childList: true});
     ['zap', 'infobar', 'watch'].forEach(function (x) { see.observe(id(x), {attributes: true, attributeFilter: ['class', 'hidden']}); });
     document.addEventListener('visibilitychange', function () { sent = ''; if (!document.hidden) glass(); });
+    glass();   // the first-run menu may already be open
   });
 })();

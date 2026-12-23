@@ -78,6 +78,7 @@ public final class MainActivity extends Activity {
         IntentFilter f = new IntentFilter(Intent.ACTION_PACKAGE_ADDED);
         f.addAction(Intent.ACTION_PACKAGE_REMOVED);
         f.addAction(Intent.ACTION_PACKAGE_REPLACED);
+        f.addAction(Intent.ACTION_PACKAGE_CHANGED);   // turned on or off
         f.addDataScheme("package");
         registerReceiver(changed, f);
         loadApps();

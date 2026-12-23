@@ -4,9 +4,9 @@
 #   zsh debloat.sh --apply    disable the packages below
 #   zsh debloat.sh --restore  enable everything this script disabled, and normal animations
 set -e
+WANT=$SONY_TV   # SONY_TV=<ip>:5555 in front of the command picks another TV
 for f in "${0:A:h}/../garage.env" "${0:A:h}/garage.env"; do [ -f "$f" ] && source "$f"; done
-TV=$SONY_TV   # your TV, as ip:5555, from garage.env
-LOG="${0:A:h}/disabled-packages.txt"
+TV=${WANT:-$SONY_TV}   # your TV, as ip:5555, from garage.env
 a() { adb -s $TV shell "$@" </dev/null; }
 
 PACKAGES=(
@@ -44,6 +44,10 @@ PACKAGES=(
 )
 
 [ -n "$TV" ] || [[ "$1" != --* ]] || { echo "Set SONY_TV=<tv-ip>:5555 in garage.env"; exit 1; }
+if [[ "$1" == --* ]]; then   # each TV has its own undo list, named after its serial number
+  ID=$(a getprop ro.serialno | tr -d '\r'); [ -n "$ID" ] || { echo "Can't reach $TV"; exit 1; }
+  LOG="${0:A:h}/disabled-packages.txt.$ID"
+fi
 case "$1" in
   --restore)
     [ -f "$LOG" ] || { echo "Nothing to restore."; exit 0; }
